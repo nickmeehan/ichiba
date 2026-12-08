@@ -150,6 +150,11 @@ components:
           type: boolean
         url:
           type: string
+        v2_dir:
+          type: string
+          description: >-
+            A built second web UI on disk, served under `/v2/` beside the
+            embedded one.
     ServerAuthSettings:
       type: object
       required:

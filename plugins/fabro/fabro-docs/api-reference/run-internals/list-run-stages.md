@@ -432,7 +432,8 @@ components:
         counted in exactly one, so their plain sum is the total. `input`
         excludes cache reads and writes, while `output` excludes reasoning
         tokens when the provider reports them separately. A bucket that is
-        absent reads as zero.
+        absent reads as zero. `long_cache_write` is a subset of `cache_write`,
+        not an additional bucket, and is omitted when zero.
       type: object
       properties:
         input:
@@ -465,6 +466,14 @@ components:
           minimum: 0
           default: 0
           description: Prompt tokens written into a provider cache.
+        long_cache_write:
+          type: integer
+          format: uint64
+          minimum: 0
+          default: 0
+          description: >
+            Of cache_write, tokens written with the provider's longer cache
+            lifetime. Does not add to the total. Zero when no split is reported.
     Cost:
       description: 'lithos `Cost`: a USD amount in micros and where it came from.'
       type: object
