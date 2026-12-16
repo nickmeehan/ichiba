@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.fabro.sh/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.fabro.sh/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -109,6 +117,7 @@ port = 3100
 enabled = true
 draft = false
 
+# A host hook: needs [server.sandbox.host_processes] enabled = true on the server
 [[run.hooks]]
 id = "pre-check"
 event = "stage_start"
@@ -575,7 +584,7 @@ This setting is independent of `[run.agent.mcps]`, which configures external MCP
 
 ### `[run.agent.mcps]`
 
-Configure [MCP servers](https://docs.fabro.sh/agents/mcp.md) available to agent stages during the workflow run. Each server is a named TOML table under `[run.agent.mcps]`. All three transport types are supported: `stdio`, `http`, and `sandbox`.
+Configure [MCP servers](https://docs.fabro.sh/agents/mcp.md) available to agent stages during the workflow run. Each server is a named TOML table under `[run.agent.mcps]`. All three transport types are supported: `stdio`, `http`, and `sandbox`. A `stdio` server runs in the run's worker outside the sandbox, so the server refuses it unless `[server.sandbox.host_processes] enabled = true`.
 
 ```toml title="run.toml" theme={"languages":{"custom":["/languages/dot.json","/languages/fabro.json"]}}
 [run.agent.mcps.playwright]
@@ -656,7 +665,7 @@ sandbox = false
 | `matcher` | Regex matched against node ID or handler type. Limits which stages trigger this hook. |
 | `blocking` | Whether the hook must complete before execution continues. Defaults vary by event. |
 | `timeout` | Human-readable hook timeout (e.g. `"30s"`, `"1m"`). Default: `"30s"` for prompt hooks, `"60s"` for other types. |
-| `sandbox` | Run inside the sandbox (`true`, default) or on the host (`false`). |
+| `sandbox` | Run inside the sandbox (`true`, default) or on the host (`false`). A host hook needs `[server.sandbox.host_processes] enabled = true` on the server; see [Server configuration](https://docs.fabro.sh/administration/server-configuration.md#serversandboxhost_processes-section). |
 
 Hook merge semantics: hooks with matching `id` values replace in place. Hooks without an `id` from a higher-precedence layer append after the fully merged inherited hook list.
 

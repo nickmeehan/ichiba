@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.fabro.sh/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.fabro.sh/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -150,11 +158,6 @@ components:
           type: boolean
         url:
           type: string
-        v2_dir:
-          type: string
-          description: >-
-            A built second web UI on disk, served under `/v2/` beside the
-            embedded one.
     ServerAuthSettings:
       type: object
       required:
@@ -174,6 +177,8 @@ components:
       properties:
         providers:
           $ref: '#/components/schemas/ServerSandboxProvidersSettings'
+        host_processes:
+          $ref: '#/components/schemas/ServerHostProcessesSettings'
     ServerStorageSettings:
       type: object
       required:
@@ -266,6 +271,18 @@ components:
       type: object
       additionalProperties:
         $ref: '#/components/schemas/ServerSandboxProviderSettings'
+    ServerHostProcessesSettings:
+      description: |
+        Whether runs may start processes in their worker, beside the server's
+        secrets, rather than in their sandbox: command hooks with
+        `sandbox = false` and `stdio` MCP servers. Disabled unless
+        `[server.sandbox.host_processes] enabled = true`.
+      type: object
+      required:
+        - enabled
+      properties:
+        enabled:
+          type: boolean
     ObjectStoreSettings:
       oneOf:
         - $ref: '#/components/schemas/ObjectStoreLocalSettings'

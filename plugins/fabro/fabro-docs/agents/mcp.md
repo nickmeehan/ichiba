@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.fabro.sh/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.fabro.sh/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -238,7 +246,11 @@ Standalone `fabro exec` has no server vault, so a `{{ secrets.* }}` reference fa
 
 ### Stdio
 
-The most common transport. Fabro spawns a child process on the host and communicates over stdin/stdout:
+Fabro spawns a child process in the run's worker, on the server host, and communicates over stdin/stdout:
+
+> [!WARNING]
+>
+> A stdio server runs outside the sandbox, as the server's user and with the worker's environment. The server refuses runs that use one, and refuses to store one in its MCP catalog, unless its operator sets `[server.sandbox.host_processes] enabled = true` in the server's `settings.toml`; see [Server configuration](https://docs.fabro.sh/administration/server-configuration.md#serversandboxhost_processes-section). Without it, let the agent install and run the server inside its sandbox, use [`type = "sandbox"`](#sandbox) for a server that speaks HTTP or SSE, or use [`type = "http"`](#http) for a hosted one.
 
 ```toml theme={"languages":{"custom":["/languages/dot.json","/languages/fabro.json"]}}
 [run.agent.mcps.filesystem]

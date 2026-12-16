@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.fabro.sh/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.fabro.sh/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -47,6 +55,7 @@ Fabro is single-tenant software designed for small, trusted teams. The following
 ### Execution
 
 * **Use Docker or Daytona for untrusted workflows.** The `local` sandbox offers no filesystem or network isolation — agents have the same access as the host. Use `docker` or `daytona` when running code you haven't reviewed.
+* **Leave host processes disabled on shared servers.** Command hooks with `sandbox = false` and `stdio` MCP servers run in the run's worker as the server's user, where they can read the server's secrets. Fabro refuses them unless `[server.sandbox.host_processes] enabled = true`; enable it only on a server whose workflow authors you trust as much as its operator. See [Server configuration](https://docs.fabro.sh/administration/server-configuration.md#serversandboxhost_processes-section).
 * **Restrict agent permissions.** Use `--permissions read-only` or `--permissions read-write` to limit which tools agents can invoke without approval. In non-interactive mode (`--auto-approve`), tools outside the permission level are denied outright.
 
 ## Security reporting

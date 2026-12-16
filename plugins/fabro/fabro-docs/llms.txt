@@ -127,6 +127,7 @@
 - [Retrieve Server Settings](https://docs.fabro.sh/api-reference/settings/retrieve-server-settings.md): Returns the server's current in-memory settings view as the typed `ServerSettings` payload.
 - [List Models](https://docs.fabro.sh/api-reference/models/list-models.md): Returns one row per provider/model offering from the catalog. Model IDs are unique within a provider; `(provider, id)` is the resource identity.
 - [Test Model](https://docs.fabro.sh/api-reference/models/test-model.md): Runs the lithos-llm probe and returns its versioned report, including the canonical route, outcome, elapsed time and token usage. Unknown or unavailable models and provider failures produce HTTP 200 reports with a failed outcome. Invalid query options remain HTTP 400 errors.
+- [Host hooks and stdio MCP servers need an opt-in](https://docs.fabro.sh/changelog/2026-12-09.md)
 - [Workflow Playground removed](https://docs.fabro.sh/changelog/2026-09-03.md)
 - [Docker images for Daytona snapshots](https://docs.fabro.sh/changelog/2026-08-27.md)
 - [Explicit succeed failure policy](https://docs.fabro.sh/changelog/2026-08-26.md)

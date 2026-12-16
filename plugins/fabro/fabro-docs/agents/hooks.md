@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.fabro.sh/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.fabro.sh/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -156,7 +164,7 @@ sandbox = false
 | `matcher` | Regex pattern to filter which stages trigger this hook. |
 | `blocking` | Whether the hook must complete before execution continues. Defaults vary by event. |
 | `timeout` | Duration string with a unit, such as `"500ms"`, `"30s"`, or `"2m"`. Default: `"30s"` for prompt hooks, `"60s"` for other types. |
-| `sandbox` | Run inside the sandbox (`true`, default) or on the host (`false`). |
+| `sandbox` | Run inside the sandbox (`true`, default) or on the host (`false`). A host hook needs `[server.sandbox.host_processes] enabled = true` on the server. |
 
 ## Blocking vs. non-blocking
 
@@ -275,6 +283,10 @@ By default, command hooks run **inside the sandbox** (`sandbox = true`). This me
 
 Set `sandbox = false` to run on the host machine. This is useful for hooks that need access to host-only resources (CI systems, local credentials, notification tools).
 
+> [!WARNING]
+>
+> A host hook runs in the run's worker as the server's user, beside the server's secrets. The server refuses runs with host hooks unless its operator sets `[server.sandbox.host_processes] enabled = true` in the server's `settings.toml`; see [Server configuration](https://docs.fabro.sh/administration/server-configuration.md#serversandboxhost_processes-section). Without it, use `sandbox = true` or an HTTP hook instead.
+
 HTTP, prompt, and agent hooks ignore this setting — HTTP calls are always made from the host, and prompt/agent hooks use the LLM API directly.
 
 ### Environment variables
@@ -379,7 +391,8 @@ This lets you define global hooks at the server level, project-wide hooks in `.f
 ## Full example
 
 ```toml title="workflow.toml" theme={"languages":{"custom":["/languages/dot.json","/languages/fabro.json"]}}
-# Validate environment before the run starts
+# Validate environment before the run starts, on the host
+# (needs [server.sandbox.host_processes] enabled = true on the server)
 [[run.hooks]]
 name = "env-check"
 event = "run_start"

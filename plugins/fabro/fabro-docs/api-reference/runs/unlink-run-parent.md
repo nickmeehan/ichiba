@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.fabro.sh/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.fabro.sh/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -212,7 +220,7 @@ components:
             - type: 'null'
         current_question:
           oneOf:
-            - $ref: '#/components/schemas/RunQuestion'
+            - $ref: '#/components/schemas/InterviewQuestionRecord'
             - type: 'null'
         superseded_by:
           type:
@@ -583,16 +591,43 @@ components:
           format: uri
           description: Computed GitHub web URL for the pull request.
           example: https://github.com/fabro-sh/fabro/pull/123
-    RunQuestion:
-      description: A pending human-in-the-loop question summary.
+    InterviewQuestionRecord:
+      description: Storage shape of an interview question recorded in the event log.
       type: object
       required:
+        - id
         - text
+        - stage
+        - question_type
+        - allow_freeform
       properties:
+        id:
+          type: string
         text:
           type: string
-          description: Question text.
-          example: Accept or push for another round?
+        stage:
+          type: string
+        question_type:
+          $ref: '#/components/schemas/QuestionType'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/InterviewOption'
+        allow_freeform:
+          type: boolean
+        timeout_seconds:
+          type:
+            - number
+            - 'null'
+          format: double
+        context_display:
+          type:
+            - string
+            - 'null'
+        review_target:
+          oneOf:
+            - $ref: '#/components/schemas/ReviewTarget'
+            - type: 'null'
     RunLinks:
       type: object
       required:
@@ -980,6 +1015,65 @@ components:
           minimum: 0
         source:
           $ref: '#/components/schemas/CostSource'
+    QuestionType:
+      description: The interaction type of a human-in-the-loop question.
+      type: string
+      enum:
+        - yes_no
+        - multiple_choice
+        - multi_select
+        - freeform
+        - confirmation
+    InterviewOption:
+      description: Option stored with an interview question in the event log.
+      type: object
+      required:
+        - key
+        - label
+      properties:
+        key:
+          type: string
+          description: Machine-readable option key used when submitting an answer.
+        label:
+          type: string
+          description: Human-readable label displayed to the user.
+        description:
+          type:
+            - string
+            - 'null'
+          description: Optional untrusted model-authored option description for display.
+        preview:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Optional untrusted model-authored option preview captured for
+            clients.
+    ReviewTarget:
+      description: >-
+        A validated external resource presented as the primary subject of a
+        human review question.
+      type: object
+      required:
+        - label
+        - url
+        - kind
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Human-readable link label.
+          example: Quarry review exercise
+        url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 2048
+          description: Absolute HTTP or HTTPS URL opened by the reviewer.
+          example: https://quarry.lithos.computer/tmp/0123456789abcdef0123456789abcdef
+        kind:
+          $ref: '#/components/schemas/ReviewTargetKind'
     IdpIdentity:
       type: object
       required:
@@ -1184,6 +1278,11 @@ components:
         - catalog
         - provider
         - application
+    ReviewTargetKind:
+      description: The type of resource presented for human review.
+      type: string
+      enum:
+        - document
     PendingReason:
       description: Reason a pre-execution run is pending instead of runnable.
       type: string
