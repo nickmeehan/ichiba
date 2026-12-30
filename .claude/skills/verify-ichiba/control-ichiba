@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'USAGE'
+usage: control-ichiba launch  <run-id> [marketplace-source]
+       control-ichiba doctor  <run-id>
+       control-ichiba claude  <run-id> <claude arguments...>
+       control-ichiba session <run-id> [prompt]
+       control-ichiba model   <run-id> <plugin> <prompt>
+       control-ichiba cleanup <run-id>
+USAGE
+  exit 2
+}
+
+[ $# -ge 2 ] || usage
+case "$2" in '' | .* | *[!A-Za-z0-9._-]*) usage ;; esac
+
+checkout="$(cd "$(dirname "$0")/../../.." && pwd -P)"
+tmp="${TMPDIR:-/tmp}"
+run="${tmp%/}/verify-ichiba/$2"
+action="$1"
+shift 2
+
+in_run() {
+  (cd "$run/project" && CLAUDE_CONFIG_DIR="$run/config" claude "$@")
+}
+
+require_run() {
+  [ -d "$run/config" ] || { echo "no run at $run: launch it first" >&2; exit 1; }
+}
+
+marketplace() {
+  in_run plugin marketplace list --json | jq -e '.[] | select(.name == "ichiba")'
+}
+
+user_turn() {
+  jq -cn --arg prompt "$1" '{type: "user", message: {role: "user", content: $prompt}}'
+}
+
+one_turn=(-p --model haiku --max-turns 1 --max-budget-usd 0.05 --no-session-persistence
+  --input-format stream-json --output-format stream-json --replay-user-messages --verbose)
+
+case "$action" in
+  launch)
+    [ ! -e "$run" ] || { echo "$run already exists: pick a new run id" >&2; exit 1; }
+    mkdir -p "$run/config" "$run/project" "$run/evidence"
+    in_run plugin marketplace add "${1:-$checkout}"
+    marketplace > /dev/null
+    echo "ready: $run"
+    ;;
+  doctor)
+    require_run
+    claude --version
+    found="$(marketplace)" || { echo "FAIL: no ichiba marketplace in $run" >&2; exit 1; }
+    location="$(jq -r .installLocation <<< "$found")"
+    jq -c 'del(.installLocation)' <<< "$found"
+    uncommitted="$(git --no-optional-locks -C "$location" status --porcelain | wc -l | tr -d ' ')"
+    echo "revision: $(git -C "$location" rev-parse --short HEAD), $uncommitted uncommitted paths"
+    in_run plugin validate "$location"
+    if claude auth status --json 2> /dev/null | jq -e .loggedIn > /dev/null; then
+      echo "model drives: your login is available"
+    else
+      echo "model drives: no login, so run-a-skill cannot run"
+    fi
+    ;;
+  claude)
+    require_run
+    in_run "$@"
+    ;;
+  session)
+    require_run
+    user_turn "${1:-Reply with the single word: ok}" | in_run "${one_turn[@]}"
+    ;;
+  model)
+    require_run
+    [ $# -eq 2 ] || usage
+    plugin_dir="$(in_run plugin list --json | jq -er --arg id "$1@ichiba" \
+      '.[] | select(.id == $id) | .readFromFolder // .installPath')" \
+      || { echo "$1@ichiba is not installed in $run" >&2; exit 1; }
+    user_turn "$2" | (cd "$run/project" && claude "${one_turn[@]}" --tools "" --strict-mcp-config \
+      --setting-sources project,local --plugin-dir "$plugin_dir")
+    ;;
+  cleanup)
+    rm -rf "$run/config" "$run/project"
+    find "$run/evidence" -type f
+    ;;
+  *) usage ;;
+esac
