@@ -34,6 +34,10 @@ Preconditions:
   `jq -c 'select(.subtype == "init") | [.plugins[] | select(.path != "builtin") | {name, path}]' M`. It prints only
   `dev-workflow`, at the `readFromFolder` (Folder source) or `installPath` that
   `control-ichiba claude <run-id> plugin list --json` shows for `dev-workflow@ichiba`.
+- **Your config only counts the use.** Look for what the turn left in your own config.
+  `ls ~/.claude/projects | grep verify-ichiba-` and
+  `grep -l -e verify-ichiba/ -e @inline ~/.claude/settings.json ~/.claude/plugins/*.json` print nothing, and
+  `grep -c verify-ichiba/ ~/.claude.json` prints `0`: no saved session, plugin, setting or project entry.
 - **Another skill.** Repeat with a heading that is unique to that skill. `grep -n '^#' plugins/<plugin>/skills/<skill>/SKILL.md`
   lists the headings. Ask for one by its role, not its words.
 - **Proof.** Keep `M`, and save `jq -c 'select(.type == "result") | {result, total_cost_usd}' M` as
@@ -42,10 +46,13 @@ Preconditions:
 ## Gotchas
 
 - This is the one drive that uses your own login, because the run config has none. It loads no user settings, MCP
-  servers or other plugins, saves no session, and leaves your config's plugins and settings unchanged.
+  servers or other plugins, and saves no session. It still writes to your `~/.claude.json`: one more use of the skill
+  under `skillUsage`, and of `<plugin>@inline` under `pluginUsage`.
 - It loads the plugin with `--plugin-dir`, using the run's install path. So it proves that the installed files reach
   the model, not that settings enable the plugin. `session-load` proves enablement, at no cost.
 - One turn with no tools proves the body arrives. It does not drive what a skill does: commit makes a git commit,
   docs-bootstrap asks questions and writes files, and audit-lightning-lesson fetches maven.com. Those need tools and
   several turns, and they are out of this map.
+- Asking in plain words needs the model to pick the skill itself, and `model` gives it no tools to do that. That entry
+  point has no recipe.
 - Haiku can paraphrase. Ask for exact text and assert on it.

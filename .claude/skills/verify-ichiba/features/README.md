@@ -30,9 +30,12 @@ file as the recipe.
 - CLI proof includes the command, stdout, stderr and exit code.
 - An install or a removal is proven by a second, read-only view: `plugin list --json` or `plugin marketplace list --json`.
 - A hook is proven by its side effect on disk in the run project, not by `hook_response` alone.
-- Record the feature ID, the run id and the doctor's `revision:` line with every artifact.
+- Record the feature ID, the entry point used, the run id and the doctor's `revision:` line with every artifact.
 - Report an unreachable path with the attempted command and the unmet precondition: no login for `model`, or no SSH
   access to GitHub for a branch launch.
+- Entry points typed inside Claude Code (`/plugin ...`, the `/plugin` browser, `/agents`), trusting a project's
+  `extraKnownMarketplaces` or `enabledPlugins`, and asking in plain words have no recipe here. Report them as not
+  driven. Never report a skipped entry point as verified through a different path.
 - Do not report a Folder-source pass as what users get. That claim needs a run launched from the pushed branch.
 
 ## Feature entry contract

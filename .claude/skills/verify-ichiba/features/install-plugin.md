@@ -49,8 +49,8 @@ The recipe below uses `docs-kb`, the plugin with a skill, an agent and a hook. S
 ## Gotchas
 
 - hygge-cache prints `6 userConfig options not yet set` on install. The install still succeeds, exit 0.
-- hygge-cache is a hooks module (`hooks/hooks.json` names `./register.ts`), so `plugin details` reports `Hooks (0)`. Its
-  hooks are listed by `claude plugin validate plugins/hygge-cache` as `./register.ts hooks: session.start, ...`.
+- `plugin details hygge-cache@ichiba` reports `Hooks (0)`, though it has hooks.
+  `claude plugin validate plugins/hygge-cache` lists them as `./register.ts hooks: session.start, ...`.
 - From a Folder source, sessions load the plugin from the checkout (`readFromFolder`), so edits show without a
-  reinstall. That is not what a GitHub install does. Re-prove from a branch launch before claiming a fix ships.
+  reinstall.
 - `plugin list --json` also lists Claude Code's `@builtin` plugins. Always filter on the `@ichiba` id.

@@ -57,7 +57,7 @@ Preconditions:
 - `hook_name` is `SessionStart:startup` and does not name the plugin, so prove the hook by its link on disk.
 - The hook writes into the session's working directory: the run project, never the checkout. A session started in
   the checkout would write `.claude/rules/docs-kb` there, which ichiba's `.gitignore` hides.
-- The hook re-links on every session (`ln -sfn`). Delete the link before proving the hook a second time in one run.
+- The hook rewrites the link on every session. Delete it before proving the hook a second time in one run.
 - A command the session cannot resolve, such as `/dev-workflow:nope`, is replayed as the plain text you typed. Only
   the `<command-name>` form proves resolution.
 - `init` also lists Claude Code's built-in skills and `@builtin` plugins. Filter on `@ichiba` and on `:`.

@@ -55,7 +55,7 @@ case "$action" in
     found="$(marketplace)" || { echo "FAIL: no ichiba marketplace in $run" >&2; exit 1; }
     location="$(jq -r .installLocation <<< "$found")"
     jq -c 'del(.installLocation)' <<< "$found"
-    uncommitted="$(git -C "$location" status --porcelain | wc -l | tr -d ' ')"
+    uncommitted="$(git --no-optional-locks -C "$location" status --porcelain | wc -l | tr -d ' ')"
     echo "revision: $(git -C "$location" rev-parse --short HEAD), $uncommitted uncommitted paths"
     in_run plugin validate "$location"
     if claude auth status --json 2> /dev/null | jq -e .loggedIn > /dev/null; then

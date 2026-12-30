@@ -12,8 +12,9 @@ surface. There is no server and no UI: every drive is a `claude` command.
 `control-ichiba`, in this folder, runs each drive inside a run: `$TMPDIR/verify-ichiba/<run-id>/`, with its own
 `CLAUDE_CONFIG_DIR` (`config/`), an empty project dir (`project/`) and `evidence/`. A run never reads or writes your own
 `~/.claude` plugins, settings or marketplaces. That matters here: your own config already knows a marketplace named
-`ichiba`, from GitHub, and a checkout added beside it would collide. Runs are isolated from each other, so several can
-run side by side under different run ids. Drive only runs you launched.
+`ichiba`, from GitHub, and a checkout added beside it would collide. Plugin hooks still run as you, with your `HOME`.
+Runs are isolated from each other, so several can run side by side under different run ids. Drive only runs you
+launched.
 
 Run every command from the repo root. Pick a fresh run id per verification, such as `skill-fix-1`: letters, digits,
 `.`, `_` and `-`.
@@ -70,7 +71,9 @@ the helper:
   "authentication_failed"`), exit 1, cost 0. That is expected: everything before the model call has already happened.
 - `control-ichiba model <run-id> <plugin> <prompt>` runs one turn on your own login, with only `<plugin>` loaded, from
   the path the run installed it at. It uses haiku, `--max-turns 1`, `--max-budget-usd 0.05`, no tools, no MCP servers,
-  no user settings and no saved session. It costs about $0.001.
+  no user settings and no saved session. It costs about $0.001, and it adds one use of the skill and the plugin to the
+  usage counts in your `~/.claude.json`. run-a-skill's **Your config only counts the use** step checks it changes no
+  more than that.
 
 ## Evidence
 
