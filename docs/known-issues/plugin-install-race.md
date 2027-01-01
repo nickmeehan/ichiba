@@ -45,7 +45,7 @@ in the auto-sync's ordering relative to the fetch.
 
 A SessionStart hook reinstalls anything that the auto-sync skipped:
 
-- **Script:** `bin/install-enabled-plugins.sh`
+- **Script:** `.agents/hooks/hook_install_enabled_plugins.sh`
 - **Wired in:** `.claude/settings.json` → `hooks.SessionStart[].hooks[]`
 - **Behavior:** reads `enabledPlugins` from `.claude/settings.json`, compares
   to `~/.claude/plugins/installed_plugins.json`, runs `claude plugin install`
@@ -67,7 +67,7 @@ ran at 20:56:53.6Z but `known_marketplaces.json` `lastUpdated` was
 20:56:54.4Z / 54.7Z. All four `claude plugin install` calls fired before
 the marketplace JSON existed on disk and failed silently.
 
-`bin/install-enabled-plugins.sh` now wraps each install in a wait loop:
+`.agents/hooks/hook_install_enabled_plugins.sh` now wraps each install in a wait loop:
 
 - Extract `<marketplace>` from each `<plugin>@<marketplace>` string.
 - Poll `~/.claude/plugins/marketplaces/<marketplace>/.claude-plugin/marketplace.json`
@@ -119,7 +119,7 @@ Anything with `failed>0` means the backoff in the hook needs widening.
    upstream has changed its ordering and the workaround may no longer be
    needed (see "Testing whether the upstream fix has landed" below).
 4. If `failed>0`, widen the backoff in `wait_for_marketplace()` in
-   `bin/install-enabled-plugins.sh` (e.g., add an `8s` step) and re-test.
+   `.agents/hooks/hook_install_enabled_plugins.sh` (e.g., add an `8s` step) and re-test.
 5. Append a row to the Session log with date, Claude Code version,
    container ID, the literal `race_fired=` value, and a note.
 
@@ -144,8 +144,8 @@ upgrade, run the removal procedure below.
 ## Removal procedure (when upstream is fixed)
 
 1. Delete the second hook entry in `.claude/settings.json` →
-   `hooks.SessionStart[0].hooks[]` (the one calling `./bin/install-enabled-plugins.sh`).
-2. Delete `bin/install-enabled-plugins.sh`.
+   `hooks.SessionStart[0].hooks[]` (the one calling `.agents/hooks/hook_install_enabled_plugins.sh`).
+2. Delete `.agents/hooks/hook_install_enabled_plugins.sh`.
 3. Delete `~/.claude/plugin-race-workaround.log` from any active container.
 4. Update this file: change Status to `resolved in <claude version>`, keep
    the rest as a historical record.
@@ -162,7 +162,7 @@ Append a row whenever you (or a future agent) verify the workaround status.
 
 ## References
 
-- `bin/install-enabled-plugins.sh` — the workaround
+- `.agents/hooks/hook_install_enabled_plugins.sh` — the workaround
 - `.claude/settings.json` — `enabledPlugins` and SessionStart wiring
 - `/tmp/claude-code.log` — runtime evidence (per-container, not committed)
 - `~/.claude/plugins/known_marketplaces.json` — marketplace fetch timestamps

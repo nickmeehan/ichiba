@@ -1,19 +1,20 @@
 #!/bin/bash
 
-# install-hooks.sh
+# hook_install_git_hooks.sh
 # Installs the git pre-commit hook for this repo.
 # Called automatically via SessionStart hook in .claude/settings.json.
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-HOOK_TARGET="$REPO_ROOT/.git/hooks/pre-commit"
+HOOK_TARGET="$(git -C "$SCRIPT_DIR" rev-parse --path-format=absolute --git-common-dir)/hooks/pre-commit"
+
+mkdir -p "$(dirname "$HOOK_TARGET")"
 
 cat > "$HOOK_TARGET" << 'HOOK'
 #!/bin/bash
 
-# Auto-installed by bin/install-hooks.sh
+# Auto-installed by .agents/hooks/hook_install_git_hooks.sh
 # Validates plugin/marketplace schemas before each commit.
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"

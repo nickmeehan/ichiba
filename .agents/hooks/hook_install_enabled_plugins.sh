@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# install-enabled-plugins.sh
+# hook_install_enabled_plugins.sh
 #
 # Workaround for an upstream Claude Code race condition:
 # `extraKnownMarketplaces` fetches finish AFTER the `enabledPlugins` auto-sync
@@ -19,7 +19,7 @@
 set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SETTINGS="$REPO_ROOT/.claude/settings.json"
 INSTALLED="$HOME/.claude/plugins/installed_plugins.json"
 KNOWN_MP="$HOME/.claude/plugins/known_marketplaces.json"
